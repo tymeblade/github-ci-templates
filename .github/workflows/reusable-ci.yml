@@ -1,0 +1,133 @@
+name: Reusable CI
+
+on:
+  workflow_call:
+    inputs:
+      runtime:
+        description: "Runtime to configure: none, python, node, go, dotnet, java, or custom."
+        required: false
+        type: string
+        default: none
+      runtime-version:
+        description: Runtime version; required when a runtime is selected.
+        required: false
+        type: string
+        default: ""
+      setup-command:
+        description: Optional repository-specific setup command.
+        required: false
+        type: string
+        default: ""
+      install-command:
+        description: Optional dependency installation command.
+        required: false
+        type: string
+        default: ""
+      build-command:
+        description: Optional build command.
+        required: false
+        type: string
+        default: ""
+      validation-command:
+        description: Required repository test, lint, or validation command.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Validate CI form
+        env:
+          RUNTIME: ${{ inputs.runtime }}
+          RUNTIME_VERSION: ${{ inputs.runtime-version }}
+          SETUP_COMMAND: ${{ inputs.setup-command }}
+          VALIDATION_COMMAND: ${{ inputs.validation-command }}
+        run: |
+          case "$RUNTIME" in
+            none|python|node|go|dotnet|java|custom) ;;
+            *)
+              echo "::error::Unsupported runtime '$RUNTIME'. Choose none, python, node, go, dotnet, java, or custom."
+              exit 1
+              ;;
+          esac
+
+          if [[ -z "$VALIDATION_COMMAND" || "$VALIDATION_COMMAND" == *TODO* ]]; then
+            echo "::error::Set validation-command in the caller workflow to a repository-specific check."
+            exit 1
+          fi
+
+          if [[ "$RUNTIME" != "none" && -z "$RUNTIME_VERSION" ]]; then
+            echo "::error::Set runtime-version when runtime is not none."
+            exit 1
+          fi
+
+          if [[ "$RUNTIME" == "custom" && -z "$SETUP_COMMAND" ]]; then
+            echo "::error::Set setup-command when runtime is custom."
+            exit 1
+          fi
+
+      - name: Set up Python
+        if: inputs.runtime == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.runtime-version }}
+
+      - name: Set up Node.js
+        if: inputs.runtime == 'node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.runtime-version }}
+
+      - name: Set up Go
+        if: inputs.runtime == 'go'
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ inputs.runtime-version }}
+
+      - name: Set up .NET
+        if: inputs.runtime == 'dotnet'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ inputs.runtime-version }}
+
+      - name: Set up Java
+        if: inputs.runtime == 'java'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.runtime-version }}
+
+      - name: Run custom setup
+        if: inputs.setup-command != ''
+        env:
+          CI_COMMAND: ${{ inputs.setup-command }}
+        run: bash -euo pipefail -c "$CI_COMMAND"
+
+      - name: Install dependencies
+        if: inputs.install-command != ''
+        env:
+          CI_COMMAND: ${{ inputs.install-command }}
+        run: bash -euo pipefail -c "$CI_COMMAND"
+
+      - name: Check patch whitespace
+        run: git diff --check
+
+      - name: Build
+        if: inputs.build-command != ''
+        env:
+          CI_COMMAND: ${{ inputs.build-command }}
+        run: bash -euo pipefail -c "$CI_COMMAND"
+
+      - name: Test and validate
+        env:
+          CI_COMMAND: ${{ inputs.validation-command }}
+        run: bash -euo pipefail -c "$CI_COMMAND"
