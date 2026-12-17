@@ -6,6 +6,12 @@ that a repository's build, tests, deployment, or security controls are
 configured. Confirm all repository-specific behavior from the repository
 itself.
 
+The companion `.github/ci-metadata.yml` is the machine-readable identity and
+adoption record. Its `ai_lookup_key` identifies the repository's CI setup; it
+does not attest that tests, security controls, or deployments are complete.
+Keep `adoption.status` and `repository_validation` factual and update them only
+when the documented evidence exists.
+
 ## Verified behavior of this template
 
 - The caller runs for pull requests, pushes to `main`, and manual
@@ -145,6 +151,10 @@ permissions do not make an unsafe command harmless.
 
 ## Completion checklist
 
+- [ ] `.github/ci-metadata.yml` identifies the correct owner/repository and
+      uses the stable key format `urn:github-ci:OWNER/REPOSITORY`.
+- [ ] Metadata does not claim project-specific checks are configured or
+      verified until they have actually been added and run.
 - [ ] Runtime and version are supported by repository evidence, or `none` is
       appropriate.
 - [ ] Install/build commands match the repository's documented tooling.

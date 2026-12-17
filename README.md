@@ -8,9 +8,12 @@ workflow that repository owners can customize.
 Copy [`templates/ci.yml`](templates/ci.yml) to `.github/workflows/ci.yml` in the
 repository and copy
 [`templates/CI-CUSTOMIZATION.md`](templates/CI-CUSTOMIZATION.md) to
-`.github/CI-CUSTOMIZATION.md`. The guide is written for both maintainers and AI
-assistants: it documents customization options, constraints, and rules against
-guessing repository-specific commands. Edit the values under `jobs.ci.with`:
+`.github/CI-CUSTOMIZATION.md`. Also copy
+[`templates/ci-metadata.yml`](templates/ci-metadata.yml) to
+`.github/ci-metadata.yml`, replacing the owner/repository placeholders. The
+guide is written for both maintainers and AI assistants: it documents
+customization options, constraints, and rules against guessing
+repository-specific commands. Edit the values under `jobs.ci.with`:
 
 | Input | What to set |
 | --- | --- |
@@ -30,6 +33,11 @@ The reusable workflow grants only `contents: read`, passes no secrets, and
 does not deploy. Keep secrets in the calling repository and never put secret
 values in workflow inputs. Commands are executable code from the repository,
 so review changes to the caller workflow like any other code.
+
+The metadata file provides a stable AI lookup key and explicitly distinguishes
+template onboarding from verified project coverage. Keep its status accurate;
+do not label project validation as configured or verified until repository
+checks have actually been added and run.
 
 The template's `@v1.0.1` reference pins the reusable workflow version. Update
 that reference deliberately when adopting a newer release.

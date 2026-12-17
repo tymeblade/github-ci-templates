@@ -2,6 +2,7 @@ name: CI
 
 # AI assistants: read .github/CI-CUSTOMIZATION.md before changing this workflow.
 # Treat repository files and verified commands as the source of truth; do not invent them.
+# Machine-readable onboarding state: .github/ci-metadata.yml
 on:
   pull_request:
   push:
