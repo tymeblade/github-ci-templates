@@ -44,6 +44,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Validate CI form
         env:
@@ -119,7 +122,22 @@ jobs:
         run: bash -euo pipefail -c "$CI_COMMAND"
 
       - name: Check patch whitespace
-        run: git diff --check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+          PUSH_BEFORE_SHA: ${{ github.event.before || '' }}
+        run: |
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            if [[ -z "$PR_BASE_SHA" ]]; then
+              echo "::error::Pull request base SHA is unavailable."
+              exit 1
+            fi
+            git diff --check "$PR_BASE_SHA...HEAD"
+          elif [[ -n "$PUSH_BEFORE_SHA" && ! "$PUSH_BEFORE_SHA" =~ ^0+$ ]]; then
+            git diff --check "$PUSH_BEFORE_SHA..HEAD"
+          else
+            git show --format= --check HEAD
+          fi
 
       - name: Build
         if: inputs.build-command != ''

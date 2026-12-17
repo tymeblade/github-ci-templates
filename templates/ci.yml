@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: tymeblade/github-ci-templates/.github/workflows/reusable-ci.yml@v1.0.0
+    uses: tymeblade/github-ci-templates/.github/workflows/reusable-ci.yml@v1.0.1
     with:
       # Choose none, python, node, go, dotnet, java, or custom.
       runtime: none
@@ -26,5 +26,5 @@ jobs:
       setup-command: ""
       install-command: ""
       build-command: ""
-      # Replace or extend this baseline with the repository's tests/lint/validation.
-      validation-command: git diff --check
+      # Required: replace this placeholder with repository-specific checks.
+      validation-command: "TODO: configure repository-specific validation"

@@ -32,10 +32,12 @@ Edit the values under `jobs.ci.with` in the caller workflow:
 | `build-command` | Optional build command |
 | `validation-command` | Required test, lint, or other meaningful repository check |
 
-The starter uses `git diff --check` as a safe baseline; replace or extend it
-with the repository's actual tests, lint, model validation, and build. The
-reusable workflow fails clearly if the required validation command is missing
-or still contains `TODO`. All jobs use GitHub-hosted runners.
+The reusable workflow always runs `git diff --check`, then runs the required
+`validation-command`. The copied caller intentionally contains a `TODO`
+placeholder and fails until it is replaced with real repository tests, lint,
+model validation, or another meaningful check. This prevents a clean
+whitespace check from being mistaken for a passing test suite. All jobs use
+GitHub-hosted runners.
 
 The reusable workflow grants only `contents: read`, passes no secrets, and
 does not deploy. Keep secrets in the calling repository and never put secret
@@ -78,16 +80,17 @@ with repository rules when the release policy requires it.
 
 ## Updating reusable workflows
 
-The caller pins the reusable workflow to a versioned tag, and the reusable
-workflow pins each action to a full commit SHA. This keeps changes deliberate
-and reviewable. The included Dependabot configuration checks GitHub Actions
+The caller pins the reusable workflow to `v1.0.1`, and the reusable workflow
+pins each action to a full commit SHA. This keeps changes deliberate and
+reviewable. The included Dependabot configuration checks GitHub Actions
 references weekly and can propose version updates. Merge a proposed update
 after reviewing the workflow's changelog and CI results. Existing consumers
 must adopt updates; template changes are not pushed into them.
 
 ## Release
 
-Changes to `.github/workflows/reusable-ci.yml` should be tested through the
-repository's own CI workflow and published as a new versioned tag before
-updating callers. Keep the reusable workflow's permissions minimal and its
-inputs backward-compatible where possible.
+Changes to `.github/workflows/reusable-ci.yml` should pass the repository's CI
+workflow, then be published under a new versioned tag before updating callers.
+Confirm the tag resolves to the tested commit and that the caller template
+references an existing tag. Keep the reusable workflow's permissions minimal
+and its inputs backward-compatible where possible.
