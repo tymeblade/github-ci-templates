@@ -33,6 +33,8 @@ interfaces used by downstream repositories.
   account or organization policy.
 - Keep permissions least-privilege, default to read-only CI, and never pass
   secrets through workflow inputs or print them in logs.
+- Pin third-party and GitHub-owned actions to full commit SHAs, with a version
+  comment; rely on Dependabot to propose reviewed updates.
 - Keep deployments opt-in and specific to a documented GitHub destination.
   Use protected GitHub Environments for production credentials or other
   irreversible actions.

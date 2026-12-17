@@ -37,6 +37,8 @@
   workflows.
 - Use least-privilege workflow permissions. Keep secrets out of prompts,
   artifacts, and logs. Do not suppress failed checks.
+- Pin GitHub Actions to full commit SHAs and let Dependabot propose reviewed
+  updates.
 - Keep deployments opt-in and GitHub-destination-specific. Protect production
   credentials and irreversible operations with GitHub Environments and the
   repository's documented release policy.
