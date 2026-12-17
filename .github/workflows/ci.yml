@@ -19,9 +19,11 @@ jobs:
     uses: ./.github/workflows/reusable-ci.yml
     with:
       runtime: none
-      validation-command: >-
-        test -s .github/copilot-instructions.md &&
-        test -s .github/dependabot.yml &&
-        test -s templates/ci.yml &&
-        test -s templates/copilot-instructions.md &&
-        test -s templates/release.yml
+      validation-command: bash scripts/validate-template.sh
+
+  published-template:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    uses: tymeblade/github-ci-templates/.github/workflows/reusable-ci.yml@v1.0.1
+    with:
+      runtime: none
+      validation-command: bash scripts/validate-template.sh
