@@ -11,19 +11,26 @@
 
 ## Cycle participation
 
-- **Autonomous Anti-Fragile Cycle:** routine cycle work runs without a human or
-  external intelligence in the loop. Outside intelligence may participate at
-  the cycle boundaries described by the repository.
+- **Autonomous Anti-Fragile Cycle (primary/default):** routine cycle work runs
+  without a human or external intelligence in the loop. Outside intelligence
+  may participate at the cycle boundaries described by the repository.
 - **Continuous Anti-Fragile Cycle (CAC):** an authorized external intelligence
   may participate directly in the cycle where the repository defines that
   integration. Human participation is optional, not a default runtime
   dependency.
 - If the repository does not specify a mode, preserve autonomous operation and
   do not add an external participant by assumption.
-- Treat CI, adaptation, and growth as a continuing cycle. Keep oversight,
-  verification, rollback, and retained learning connected to changes. Do not
-  describe conceptual stages as implemented automation unless GitHub workflows
-  or features actually run them.
+- Preserve the logical CI → Adaptation → Growth → CI cycle. Stages may run
+  concurrently and asynchronously; maintain bidirectional state and feedback
+  rather than forcing isolated, sequential hand-offs.
+- Keep Inner Oversight (bounds and verification) active across the cycle and
+  Outer Oversight focused on invariants, drift, and stressor-harvesting health.
+  Failed validation must not be recorded as success.
+- Treat anti-fragility as measured, retained improvement from stressors, not
+  just recovery or logging. Keep tests, evidence, reversible changes, and
+  retained lessons connected where the repository implements them.
+- Do not describe conceptual stages as implemented automation unless GitHub
+  workflows or features actually run them.
 
 ## GitHub-only operation
 
@@ -37,6 +44,8 @@
   workflows.
 - Use least-privilege workflow permissions. Keep secrets out of prompts,
   artifacts, and logs. Do not suppress failed checks.
+- Pin GitHub Actions to full commit SHAs and let Dependabot propose reviewed
+  updates.
 - Keep deployments opt-in and GitHub-destination-specific. Protect production
   credentials and irreversible operations with GitHub Environments and the
   repository's documented release policy.

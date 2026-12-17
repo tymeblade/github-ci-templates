@@ -78,11 +78,12 @@ with repository rules when the release policy requires it.
 
 ## Updating reusable workflows
 
-The caller pins the reusable workflow to a versioned tag. This keeps changes
-deliberate and reviewable. The included Dependabot configuration checks GitHub
-Actions references weekly and can propose version updates. Merge a proposed
-update after reviewing the workflow's changelog and CI results. Existing
-consumers must adopt updates; template changes are not pushed into them.
+The caller pins the reusable workflow to a versioned tag, and the reusable
+workflow pins each action to a full commit SHA. This keeps changes deliberate
+and reviewable. The included Dependabot configuration checks GitHub Actions
+references weekly and can propose version updates. Merge a proposed update
+after reviewing the workflow's changelog and CI results. Existing consumers
+must adopt updates; template changes are not pushed into them.
 
 ## Release
 
