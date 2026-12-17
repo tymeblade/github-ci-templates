@@ -19,4 +19,9 @@ jobs:
     uses: ./.github/workflows/reusable-ci.yml
     with:
       runtime: none
-      validation-command: git diff --check
+      validation-command: >-
+        test -s .github/copilot-instructions.md &&
+        test -s .github/dependabot.yml &&
+        test -s templates/ci.yml &&
+        test -s templates/copilot-instructions.md &&
+        test -s templates/release.yml

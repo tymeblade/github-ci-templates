@@ -1,12 +1,27 @@
-# GitHub CI Templates
+# GitHub CI/CD Templates
 
-Reusable GitHub Actions CI for personal repositories, with a small caller
-workflow that repository owners can customize.
+Reusable GitHub Actions workflows for GitHub-hosted CI, with a small caller
+workflow that repository owners can customize. This repository is also a
+GitHub template repository.
 
-## Onboard a repository
+## Start or onboard a repository
 
-Copy [`templates/ci.yml`](templates/ci.yml) to `.github/workflows/ci.yml` in the
-repository. Edit the values under `jobs.ci.with`:
+For a new repository, choose **Use this template**. GitHub copies the files as
+they exist at that time, including the Copilot instructions and Dependabot
+configuration. Template use is a one-time copy: later changes here do not
+automatically update repositories created from it.
+
+For an existing repository, copy [`templates/ci.yml`](templates/ci.yml) to
+`.github/workflows/ci.yml`, copy
+[`templates/copilot-instructions.md`](templates/copilot-instructions.md) to
+`.github/copilot-instructions.md`, and copy this repository's
+`.github/dependabot.yml` to the same path in the consuming repository. If the
+repository publishes versioned GitHub Releases, optionally copy
+[`templates/release.yml`](templates/release.yml) to
+`.github/workflows/release.yml`. These files provide a starting point; they do
+not synchronize existing repositories.
+
+Edit the values under `jobs.ci.with` in the caller workflow:
 
 | Input | What to set |
 | --- | --- |
@@ -18,19 +33,60 @@ repository. Edit the values under `jobs.ci.with`:
 | `validation-command` | Required test, lint, or other meaningful repository check |
 
 The starter uses `git diff --check` as a safe baseline; replace or extend it
-with checks appropriate to the repository. The reusable workflow fails clearly
-if the required validation command is missing or still contains `TODO`.
+with the repository's actual tests, lint, model validation, and build. The
+reusable workflow fails clearly if the required validation command is missing
+or still contains `TODO`. All jobs use GitHub-hosted runners.
 
 The reusable workflow grants only `contents: read`, passes no secrets, and
 does not deploy. Keep secrets in the calling repository and never put secret
 values in workflow inputs. Commands are executable code from the repository,
 so review changes to the caller workflow like any other code.
 
-The template's `@v1.0.0` reference pins the reusable workflow version. Update
-that reference deliberately when adopting a newer release.
+## Copilot context and review
+
+The Copilot instructions file gives coding agents reusable repository context,
+including the autonomous cycle as the default and CAC as an explicit
+external-intelligence-in-cycle mode. A consuming repository should document
+which mode it uses and add its own domain-specific invariants and test commands.
+
+Copilot code review is a GitHub feature, not a job in this reusable workflow.
+For personal automatic reviews, enable **Automatic Copilot code review** in
+profile picture → **Copilot settings** → **Code review**. Organization owners
+can configure organization or enterprise policies and rulesets. Repository
+owners should also check **Settings → Actions → General** to ensure Actions
+and GitHub-hosted runners are allowed; organization or enterprise policies can
+override repository settings. These account and repository settings are not
+copied by using a template.
+
+Fuller project-context gathering depends on GitHub-hosted runners being
+available to the repository. The consuming account must have an eligible
+Copilot plan and sufficient AI-credit/Actions usage; see GitHub's [Copilot
+plans](https://docs.github.com/en/copilot/get-started/plans), [agentic code
+review](https://docs.github.com/en/copilot/concepts/agents/code-review), and
+[Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+
+## CI/CD boundary
+
+This starter implements CI: build and validation checks for pushes and pull
+requests. The optional release workflow publishes a source-only GitHub Release
+when a `v*` tag is pushed; it does not build binaries or deploy an application.
+Add other CD steps only when the consuming repository names a GitHub
+destination and defines its release policy, required permissions, and rollback
+behavior. Use GitHub-hosted runners and GitHub Environments; do not introduce
+self-hosted infrastructure or external cloud hosting. Protect release tags
+with repository rules when the release policy requires it.
+
+## Updating reusable workflows
+
+The caller pins the reusable workflow to a versioned tag. This keeps changes
+deliberate and reviewable. The included Dependabot configuration checks GitHub
+Actions references weekly and can propose version updates. Merge a proposed
+update after reviewing the workflow's changelog and CI results. Existing
+consumers must adopt updates; template changes are not pushed into them.
 
 ## Release
 
 Changes to `.github/workflows/reusable-ci.yml` should be tested through the
 repository's own CI workflow and published as a new versioned tag before
-updating callers.
+updating callers. Keep the reusable workflow's permissions minimal and its
+inputs backward-compatible where possible.
