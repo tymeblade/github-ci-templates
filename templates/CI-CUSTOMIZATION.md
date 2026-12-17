@@ -9,8 +9,8 @@ itself.
 The companion `.github/ci-metadata.yml` is the machine-readable identity and
 adoption record. Its `ai_lookup_key` identifies the repository's CI setup; it
 does not attest that tests, security controls, or deployments are complete.
-Keep `adoption.status` and `repository_validation` factual and update them only
-when the documented evidence exists.
+Keep `adoption.status` and `adoption.repository_validation` factual and update
+them only when the documented evidence exists.
 
 ## Verified behavior of this template
 
