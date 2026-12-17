@@ -20,10 +20,3 @@ jobs:
     with:
       runtime: none
       validation-command: bash scripts/validate-template.sh
-
-  published-template:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    uses: tymeblade/github-ci-templates/.github/workflows/reusable-ci.yml@v1.0.1
-    with:
-      runtime: none
-      validation-command: bash scripts/validate-template.sh

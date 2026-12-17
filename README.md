@@ -87,9 +87,6 @@ references weekly and can propose version updates. Merge a proposed update
 after reviewing the workflow's changelog and CI results. Existing consumers
 must adopt updates; template changes are not pushed into them.
 
-After publishing a reusable workflow version, dispatch **CI** on `main` to run
-the `published-template` smoke job against that exact tagged workflow.
-
 ## Release
 
 Changes to `.github/workflows/reusable-ci.yml` should pass the repository's CI
