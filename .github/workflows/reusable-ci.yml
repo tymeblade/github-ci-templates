@@ -44,6 +44,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Validate CI form
         env:
@@ -119,7 +121,7 @@ jobs:
         run: bash -euo pipefail -c "$CI_COMMAND"
 
       - name: Check patch whitespace
-        run: git diff --check
+        run: git diff --check HEAD^1 HEAD
 
       - name: Build
         if: inputs.build-command != ''
