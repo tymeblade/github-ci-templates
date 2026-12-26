@@ -1,93 +1,62 @@
+<!-- Projected from models/components/CopilotAndGovernanceDocs.sysml + contracts/mask-manifest.jsonld -->
 # GitHub CI/CD Templates
 
-Reusable GitHub Actions workflows for GitHub-hosted CI, with a small caller
-workflow that repository owners can customize. This repository is also a
-GitHub template repository.
+Model-first reusable GitHub Actions workflows and repository templates.
+All contracts and docs follow `ICAO-ATC ⊆ ASD-STE100`.
 
-## Start or onboard a repository
+## Model-First Hierarchy
 
-For a new repository, choose **Use this template**. GitHub copies the files as
-they exist at that time, including the Copilot instructions and Dependabot
-configuration. Template use is a one-time copy: later changes here do not
-automatically update repositories created from it.
-
-For an existing repository, copy [`templates/ci.yml`](templates/ci.yml) to
-`.github/workflows/ci.yml`, copy
-[`templates/copilot-instructions.md`](templates/copilot-instructions.md) to
-`.github/copilot-instructions.md`, and copy this repository's
-`.github/dependabot.yml` to the same path in the consuming repository. If the
-repository publishes versioned GitHub Releases, optionally copy
-[`templates/release.yml`](templates/release.yml) to
-`.github/workflows/release.yml`. These files provide a starting point; they do
-not synchronize existing repositories.
-
-Edit the values under `jobs.ci.with` in the caller workflow:
-
-| Input | What to set |
+| Layer | Path |
 | --- | --- |
-| `runtime` | `none`, `python`, `node`, `go`, `dotnet`, `java`, or `custom` |
-| `runtime-version` | Required for a selected runtime, for example `3.12`, `22`, or `1.24` |
-| `setup-command` | Optional setup command; required for `custom` |
-| `install-command` | Optional dependency installation command |
-| `build-command` | Optional build command |
-| `validation-command` | Required test, lint, or other meaningful repository check |
+| Meta-Model | `models/metamodel/CiTemplateMetaModel.{kerml,sysml}` |
+| Project Model | `models/project/GitHubCiTemplatesProject.{kerml,sysml}` |
+| Component Models | `models/components/*.sysml` |
+| Contracts & Mask | `contracts/{INTENTS,SPECIFICATIONS,DELIVERABLES_CONTRACT}.md`, `contracts/mask-manifest.jsonld` |
+| Projector & Verifier | `projector/project_ci_templates.py`, `projector/verify_models.py` |
 
-The starter uses `git diff --check` as a safe baseline; replace or extend it
-with the repository's actual tests, lint, model validation, and build. The
-reusable workflow fails clearly if the required validation command is missing
-or still contains `TODO`. All jobs use GitHub-hosted runners.
+Do not hand-edit projected files directly.
+Update `models/` and `contracts/mask-manifest.jsonld`, then run:
 
-The reusable workflow grants only `contents: read`, passes no secrets, and
-does not deploy. Keep secrets in the calling repository and never put secret
-values in workflow inputs. Commands are executable code from the repository,
-so review changes to the caller workflow like any other code.
+```bash
+python3 projector/project_ci_templates.py --apply
+python3 projector/verify_models.py
+```
 
-## Copilot context and review
+## Runner Tiers (Phase 1 Active, Phase 2 Hold)
 
-The Copilot instructions file gives coding agents reusable repository context,
-including the autonomous cycle as the default and CAC as an explicit
-external-intelligence-in-cycle mode. A consuming repository should document
-which mode it uses and add its own domain-specific invariants and test commands.
+| Runner Label | Specs | Docker | Cap | Use Case |
+| --- | --- | --- | --- | --- |
+| `ubuntu-slim` (default) | 1 vCPU, 5 GB RAM, x64 | `NEGATIVE` | 15 min | Lightweight checks, `runtime: none`, releases |
+| `ubuntu-26.04-arm` | 2 vCPU, 8 GB RAM, arm64 | `AFFIRM` | 360 min | Standard 2-vCPU full-VM builds and Docker |
+| `ubuntu-26.04` | 2 vCPU, 8 GB RAM, x64 | `AFFIRM` | 360 min | x86-specific toolchains only |
 
-Copilot code review is a GitHub feature, not a job in this reusable workflow.
-For personal automatic reviews, enable **Automatic Copilot code review** in
-profile picture → **Copilot settings** → **Code review**. Organization owners
-can configure organization or enterprise policies and rulesets. Repository
-owners should also check **Settings → Actions → General** to ensure Actions
-and GitHub-hosted runners are allowed; organization or enterprise policies can
-override repository settings. These account and repository settings are not
-copied by using a template.
+Phase 2 external or self-hosted backends remain in `0 HOLD`.
+Activation requires full five-gate parity defined in `contracts/SPECIFICATIONS.md`.
 
-Fuller project-context gathering depends on GitHub-hosted runners being
-available to the repository. The consuming account must have an eligible
-Copilot plan and sufficient AI-credit/Actions usage; see GitHub's [Copilot
-plans](https://docs.github.com/en/copilot/get-started/plans), [agentic code
-review](https://docs.github.com/en/copilot/concepts/agents/code-review), and
-[Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+## Onboarding
 
-## CI/CD boundary
+- New repository: select **Use this template**.
+- Existing repository: copy `templates/ci.yml`, `templates/copilot-instructions.md`, and `.github/dependabot.yml`.
+- Source releases: optionally copy `templates/release.yml` to `.github/workflows/release.yml`.
 
-This starter implements CI: build and validation checks for pushes and pull
-requests. The optional release workflow publishes a source-only GitHub Release
-when a `v*` tag is pushed; it does not build binaries or deploy an application.
-Add other CD steps only when the consuming repository names a GitHub
-destination and defines its release policy, required permissions, and rollback
-behavior. Use GitHub-hosted runners and GitHub Environments; do not introduce
-self-hosted infrastructure or external cloud hosting. Protect release tags
-with repository rules when the release policy requires it.
+## Reusable CI Inputs
 
-## Updating reusable workflows
+| Input | Default | Rule |
+| --- | --- | --- |
+| `runtime` | `none` | `none`, `python`, `node`, `go`, `dotnet`, `java`, `custom` |
+| `runtime-version` | `""` | Required when `runtime != none` |
+| `runner` | `ubuntu-slim` | Phase 1 GitHub-hosted allowlist |
+| `timeout-minutes` | `15` | Must be `<= 15` on `ubuntu-slim` |
+| `cache-path` | `""` | Restored on all refs; saved strictly on `main` |
+| `cache-key` | `""` | Required when `cache-path` is non-empty |
+| `cache-restore-keys` | `""` | Optional fallback key prefixes |
+| `setup-command` | `""` | Required when `runtime == custom` |
+| `install-command` | `""` | Optional dependency install command |
+| `build-command` | `""` | Optional build command |
+| `validation-command` | *(required)* | Non-placeholder test, lint, or verification command |
 
-The caller pins the reusable workflow to a versioned tag, and the reusable
-workflow pins each action to a full commit SHA. This keeps changes deliberate
-and reviewable. The included Dependabot configuration checks GitHub Actions
-references weekly and can propose version updates. Merge a proposed update
-after reviewing the workflow's changelog and CI results. Existing consumers
-must adopt updates; template changes are not pushed into them.
+## Verification and Release Gate
 
-## Release
-
-Changes to `.github/workflows/reusable-ci.yml` should be tested through the
-repository's own CI workflow and published as a new versioned tag before
-updating callers. Keep the reusable workflow's permissions minimal and its
-inputs backward-compatible where possible.
+Run `python3 projector/verify_models.py` before every merge.
+All gates `G1`–`G6` MUST return `+1 CLEARED`.
+Hold all SemVer tags until `R1`–`R5` pass and the owner authorizes release.

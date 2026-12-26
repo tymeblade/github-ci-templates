@@ -1,60 +1,33 @@
-# Copilot instructions
+<!-- Projected from models/components/CopilotAndGovernanceDocs.sysml + contracts/mask-manifest.jsonld -->
+# COPILOT INSTRUCTIONS
 
-## Understand this repository
+Language profile: `ICAO-ATC ⊆ ASD-STE100`.
+Any gate violation triggers `-1 ABORT`.
 
-- Read the README, relevant docs, workflows, tests, and existing instructions
-  before changing behavior.
-- Follow the cycle mode declared by this repository. Do not infer or silently
-  change its participation model.
-- Treat repository-specific interfaces, safety bounds, and validation rules as
-  authoritative over generic cycle descriptions.
+## Repository Rules
+- Read `README.md`, `models/`, `contracts/`, and workflows before changing behavior.
+- Treat formal models and safety bounds as authoritative over generic text.
+- Preserve the repository cycle mode without silent changes.
 
-## Cycle participation
+## Cycle Policy
+- **Autonomous Anti-Fragile Cycle (Primary):** Run routine work without external intelligence in the loop.
+- **Continuous Anti-Fragile Cycle (CAC):** Permit authorized external intelligence strictly at declared interfaces.
+- Maintain concurrent bidirectional feedback across CI, Adaptation, and Growth.
+- Keep Inner Oversight active on bounds and Outer Oversight active on invariants.
+- Do not record failed validation as success.
+- Do not claim automated capability unless a workflow executes it.
 
-- **Autonomous Anti-Fragile Cycle (primary/default):** routine cycle work runs
-  without a human or external intelligence in the loop. Outside intelligence
-  may participate at the cycle boundaries described by the repository.
-- **Continuous Anti-Fragile Cycle (CAC):** an authorized external intelligence
-  may participate directly in the cycle where the repository defines that
-  integration. Human participation is optional, not a default runtime
-  dependency.
-- If the repository does not specify a mode, preserve autonomous operation and
-  do not add an external participant by assumption.
-- Preserve the logical CI → Adaptation → Growth → CI cycle. Stages may run
-  concurrently and asynchronously; maintain bidirectional state and feedback
-  rather than forcing isolated, sequential hand-offs.
-- Keep Inner Oversight (bounds and verification) active across the cycle and
-  Outer Oversight focused on invariants, drift, and stressor-harvesting health.
-  Failed validation must not be recorded as success.
-- Treat anti-fragility as measured, retained improvement from stressors, not
-  just recovery or logging. Keep tests, evidence, reversible changes, and
-  retained lessons connected where the repository implements them.
-- Do not describe conceptual stages as implemented automation unless GitHub
-  workflows or features actually run them.
+## Runner Execution Gate
+- **Phase 1 (`+1 CLEARED`):** Execute all workflows on GitHub-hosted runners.
+- Default lightweight checks and releases to `ubuntu-slim` (15-minute cap, no Docker).
+- Select `ubuntu-26.04-arm` for 2-vCPU full-VM builds and Docker jobs.
+- Select `ubuntu-26.04` strictly for x86-only tooling.
+- **Phase 2 (`0 HOLD`):** Do not add self-hosted or external runners until parity-cleared.
 
-## GitHub-only operation
-
-- Run automation on GitHub Actions GitHub-hosted runners. Do not add local-runner
-  requirements, self-hosted runners, external cloud hosting, or calls to
-  external model APIs.
-- Prefer native GitHub services, including Actions, pull requests, issues,
-  repository artifacts, Dependabot, and Copilot features.
-- Use only models and agent capabilities actually exposed by the repository's
-  GitHub Copilot plan and policy. Do not hard-code provider or model names into
-  workflows.
-- Use least-privilege workflow permissions. Keep secrets out of prompts,
-  artifacts, and logs. Do not suppress failed checks.
-- Pin GitHub Actions to full commit SHAs and let Dependabot propose reviewed
-  updates.
-- Keep deployments opt-in and GitHub-destination-specific. Protect production
-  credentials and irreversible operations with GitHub Environments and the
-  repository's documented release policy.
-
-## Context and validation
-
-- Use this file together with the repository's README, docs, tests, and
-  workflow configuration; it is guidance, not a substitute for project context.
-- Preserve and extend meaningful tests and validation. A whitespace check alone
-  is not a substitute for the repository's tests, lint, or model validation.
-- Make changes that can be reviewed and reversed, and record lessons or
-  validation results using the repository's established GitHub-based process.
+## Security and Validation Gates
+- Lock CI workflows to `permissions: contents: read`.
+- Keep secrets out of workflow inputs, prompts, artifacts, and logs.
+- Pin every external GitHub Action to a 40-character commit SHA.
+- Do not hide failures with `|| true` or fallback success codes.
+- Protect deployments with GitHub Environments and explicit release policies.
+- Exclude all private or proprietary language repositories from public templates.

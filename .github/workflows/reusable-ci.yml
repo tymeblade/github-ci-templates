@@ -1,3 +1,5 @@
+# Projected from models/components/ReusableCiWorkflow.sysml + contracts/mask-manifest.jsonld
+# Do not hand-edit. Update models/ and run projector/project_ci_templates.py --apply.
 name: Reusable CI
 
 on:
@@ -9,27 +11,52 @@ on:
         type: string
         default: none
       runtime-version:
-        description: Runtime version; required when a runtime is selected.
+        description: "Runtime version. Required when runtime is not none."
+        required: false
+        type: string
+        default: ""
+      runner:
+        description: "GitHub-hosted runner tier: ubuntu-slim (default, 15m cap, no Docker), ubuntu-26.04-arm, ubuntu-26.04, ubuntu-24.04-arm, ubuntu-24.04, or ubuntu-latest."
+        required: false
+        type: string
+        default: ubuntu-slim
+      timeout-minutes:
+        description: "Job timeout in minutes. Default 15. Must be <= 15 on ubuntu-slim."
+        required: false
+        type: number
+        default: 15
+      cache-path:
+        description: "Optional cache path. Restored on all refs. Saved only on main."
+        required: false
+        type: string
+        default: ""
+      cache-key:
+        description: "Cache key. Required when cache-path is non-empty."
+        required: false
+        type: string
+        default: ""
+      cache-restore-keys:
+        description: "Optional newline-delimited fallback restore-keys prefix."
         required: false
         type: string
         default: ""
       setup-command:
-        description: Optional repository-specific setup command.
+        description: "Optional repository-specific setup command."
         required: false
         type: string
         default: ""
       install-command:
-        description: Optional dependency installation command.
+        description: "Optional dependency installation command."
         required: false
         type: string
         default: ""
       build-command:
-        description: Optional build command.
+        description: "Optional build command."
         required: false
         type: string
         default: ""
       validation-command:
-        description: Required repository test, lint, or validation command.
+        description: "Required repository test, lint, or validation command."
         required: true
         type: string
 
@@ -39,39 +66,61 @@ permissions:
 jobs:
   ci:
     name: Repository checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     steps:
       - name: Check out repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - name: Validate CI form
+      - name: Enforce CI form and runner hard gates
         env:
           RUNTIME: ${{ inputs.runtime }}
           RUNTIME_VERSION: ${{ inputs.runtime-version }}
+          RUNNER: ${{ inputs.runner }}
+          TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}
+          CACHE_PATH: ${{ inputs.cache-path }}
+          CACHE_KEY: ${{ inputs.cache-key }}
           SETUP_COMMAND: ${{ inputs.setup-command }}
           VALIDATION_COMMAND: ${{ inputs.validation-command }}
         run: |
+          case "$RUNNER" in
+            ubuntu-slim|ubuntu-26.04-arm|ubuntu-26.04|ubuntu-24.04-arm|ubuntu-24.04|ubuntu-latest) ;;
+            *)
+              echo "::error::ABORT: Unapproved runner '$RUNNER'. Phase 1 allows: ubuntu-slim|ubuntu-26.04-arm|ubuntu-26.04|ubuntu-24.04-arm|ubuntu-24.04|ubuntu-latest."
+              exit 1
+              ;;
+          esac
+
+          if [[ "$RUNNER" == "ubuntu-slim" && "$TIMEOUT_MINUTES" -gt 15 ]]; then
+            echo "::error::ABORT: timeout-minutes ($TIMEOUT_MINUTES) exceeds ubuntu-slim 15-minute hard cap."
+            exit 1
+          fi
+
+          if [[ -n "$CACHE_PATH" && -z "$CACHE_KEY" ]]; then
+            echo "::error::ABORT: Set cache-key when cache-path is non-empty."
+            exit 1
+          fi
+
           case "$RUNTIME" in
             none|python|node|go|dotnet|java|custom) ;;
             *)
-              echo "::error::Unsupported runtime '$RUNTIME'. Choose none, python, node, go, dotnet, java, or custom."
+              echo "::error::ABORT: Unsupported runtime '$RUNTIME'."
               exit 1
               ;;
           esac
 
           if [[ -z "$VALIDATION_COMMAND" || "$VALIDATION_COMMAND" == *TODO* ]]; then
-            echo "::error::Set validation-command in the caller workflow to a repository-specific check."
+            echo "::error::ABORT: Set validation-command to a non-placeholder check."
             exit 1
           fi
 
           if [[ "$RUNTIME" != "none" && -z "$RUNTIME_VERSION" ]]; then
-            echo "::error::Set runtime-version when runtime is not none."
+            echo "::error::ABORT: Set runtime-version when runtime is not none."
             exit 1
           fi
 
           if [[ "$RUNTIME" == "custom" && -z "$SETUP_COMMAND" ]]; then
-            echo "::error::Set setup-command when runtime is custom."
+            echo "::error::ABORT: Set setup-command when runtime is custom."
             exit 1
           fi
 
@@ -106,6 +155,15 @@ jobs:
           distribution: temurin
           java-version: ${{ inputs.runtime-version }}
 
+      - name: Restore cache (read-only on PRs)
+        id: cache-restore
+        if: inputs.cache-path != ''
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ inputs.cache-path }}
+          key: ${{ inputs.cache-key }}
+          restore-keys: ${{ inputs.cache-restore-keys }}
+
       - name: Run custom setup
         if: inputs.setup-command != ''
         env:
@@ -131,3 +189,10 @@ jobs:
         env:
           CI_COMMAND: ${{ inputs.validation-command }}
         run: bash -euo pipefail -c "$CI_COMMAND"
+
+      - name: Save cache (main branch only)
+        if: inputs.cache-path != '' && github.ref == 'refs/heads/main' && steps.cache-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ inputs.cache-path }}
+          key: ${{ inputs.cache-key }}
