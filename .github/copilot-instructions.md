@@ -1,58 +1,37 @@
-# Copilot instructions
+<!-- Projected from models/components/CopilotAndGovernanceDocs.sysml + contracts/mask-manifest.jsonld -->
+# COPILOT INSTRUCTIONS
 
-## Repository purpose
+Language profile: `ICAO-ATC ⊆ ASD-STE100`.
+Any gate violation triggers `-1 ABORT`.
 
-This repository provides reusable GitHub-hosted CI building blocks. Treat the
-workflows, their documented inputs, and their versioning policy as public
-interfaces used by downstream repositories.
+## Model-First Gate
+- Treat `models/` and `contracts/mask-manifest.jsonld` as the Single Source of Truth.
+- Do not hand-edit projected workflows, templates, or governance files directly.
+- Edit `models/` and `contracts/mask-manifest.jsonld` first.
+- Run `python3 projector/project_ci_templates.py --apply`.
+- Run `python3 projector/verify_models.py` and confirm `0` deltas.
 
-## Cycle model
+## Cycle Policy
+- Preserve the consuming repository cycle mode.
+- Enforce Autonomous Anti-Fragile Cycle as the primary default mode.
+- Allow Continuous Anti-Fragile Cycle (CAC) strictly where explicitly declared.
+- Maintain concurrent bidirectional flow across CI, Adaptation, and Growth.
+- Keep Inner Oversight active on bounds and Outer Oversight active on invariants.
+- Do not record failed validation as success.
 
-- Preserve the consuming repository's explicitly documented cycle mode.
-- Treat the Autonomous Anti-Fragile Cycle as the primary/default mode: routine
-  cycle work must not depend on a human or other external intelligence. Outside
-  intelligence may participate at cycle boundaries, but not in the routine
-  cycle.
-- In the Continuous Anti-Fragile Cycle (CAC) mode, an authorized external
-  intelligence may participate inside the cycle only where the repository
-  explicitly defines that interface. A biological human is not a default
-  requirement.
-- Preserve the logical CI → Adaptation → Growth → CI cycle. Its stages may run
-  concurrently and asynchronously; keep state and feedback flowing in both
-  directions rather than treating each stage as an isolated hand-off.
-- Keep Inner Oversight (bounds and verification) active across the cycle and
-  Outer Oversight focused on invariants, drift, and stressor-harvesting health.
-  A failed invariant or validation must not be recorded as success.
-- Treat anti-fragility as evidence of retained improvement from stressors, not
-  merely recovery or logging. Preserve tests, measurements, reversible changes,
-  and evidence-backed learning where the repository implements them.
-- Do not claim an automated capability exists unless a workflow or GitHub
-  feature actually implements it.
+## Runner Execution Gate
+- **Phase 1 (`+1 CLEARED`):** Execute all jobs exclusively on GitHub-hosted runners.
+- Default lightweight, release, and `runtime: none` jobs to `ubuntu-slim`.
+- Select `ubuntu-26.04-arm` for 2-vCPU full-VM builds and Docker jobs.
+- Select `ubuntu-26.04` only when x86-specific tooling is required.
+- **Phase 2 (`0 HOLD`):** Do not enable self-hosted or third-party runners yet.
+- Require full five-gate parity in `contracts/SPECIFICATIONS.md` before Phase 2 activation.
 
-## GitHub-only execution
-
-- Use GitHub Actions on GitHub-hosted runners. Do not introduce self-hosted
-  runners, local execution requirements, external cloud hosting, or calls to
-  external model APIs.
-- Prefer native GitHub capabilities such as Actions, pull requests, issues,
-  Dependabot, and Copilot code review. Do not hard-code model names or assume a
-  model is available through Copilot; availability is controlled by GitHub and
-  account or organization policy.
-- Keep permissions least-privilege, default to read-only CI, and never pass
-  secrets through workflow inputs or print them in logs.
-- Pin third-party and GitHub-owned actions to full commit SHAs, with a version
-  comment; rely on Dependabot to propose reviewed updates.
-- Keep deployments opt-in and specific to a documented GitHub destination.
-  Use protected GitHub Environments for production credentials or other
-  irreversible actions.
-
-## Workflow changes
-
-- Preserve the reusable workflow's input contract and document breaking
-  changes.
-- Keep the caller workflow's validation meaningful for the consuming
-  repository. Do not hide failures with `|| true`, broad catches, or success
-  fallbacks.
-- Run all checks on GitHub-hosted runners and keep artifacts within GitHub.
-- Read the README and relevant workflow/template files before changing behavior.
-  Update onboarding and versioning guidance when the public template changes.
+## Security and Contract Gates
+- Lock CI jobs to `permissions: contents: read`.
+- Pass zero secrets through workflow inputs or logs.
+- Pin every external GitHub Action to a 40-character commit SHA.
+- Preserve all six `@v1.0.0` `reusable-ci.yml` inputs.
+- Forbid `|| true` failure masks and `TODO` placeholders.
+- Restore caches on all refs; save caches strictly on `main`.
+- Exclude all private or proprietary language repositories from this public repo.

@@ -1,3 +1,4 @@
+# Projected from models/components/CallerAndReleaseTemplates.sysml + contracts/mask-manifest.jsonld
 version: 2
 updates:
   - package-ecosystem: github-actions

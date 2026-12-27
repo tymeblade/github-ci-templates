@@ -1,10 +1,19 @@
+# Projected from models/components/CallerAndReleaseTemplates.sysml + contracts/mask-manifest.jsonld
 name: CI
 
 on:
   pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - "LICENSE"
   push:
     branches:
       - main
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - "LICENSE"
   workflow_dispatch:
 
 permissions:
@@ -12,19 +21,25 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   ci:
     uses: tymeblade/github-ci-templates/.github/workflows/reusable-ci.yml@v1.0.0
     with:
-      # Choose none, python, node, go, dotnet, java, or custom.
+      # Select none, python, node, go, dotnet, java, or custom.
       runtime: none
       # Required when runtime is not none.
       runtime-version: ""
+      # Enable runner/timeout/cache inputs after upgrading ref from @v1.0.0:
+      # runner: ubuntu-slim
+      # timeout-minutes: 15
+      # cache-path: ""
+      # cache-key: ""
+      # cache-restore-keys: ""
       # Optional commands; custom runtime requires setup-command.
       setup-command: ""
       install-command: ""
       build-command: ""
-      # Replace or extend this baseline with the repository's tests/lint/validation.
+      # Replace baseline command with repository tests, lint, or model verification.
       validation-command: git diff --check
