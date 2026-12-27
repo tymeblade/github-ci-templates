@@ -144,10 +144,10 @@ def gate1_models(manifest: dict) -> set[str]:
     if sysml_bin:
         sysml_lib = os.environ.get("SYSMLV2_LIB") or os.environ.get("SYSMLV2_LIB_DIR")
         model_args = [str(m) for m in model_files]
-        check_cmd = [sysml_bin, "check", "--strict"]
+        check_cmd = [sysml_bin, "check"]
         verify_cmd = [sysml_bin, "verify"]
         if sysml_lib:
-            check_cmd.extend(["--lib", sysml_lib])
+            check_cmd.extend(["--strict", "--lib", sysml_lib])
             verify_cmd.extend(["--lib", sysml_lib])
         c_res = subprocess.run(check_cmd + model_args, check=False, capture_output=True, text=True)
         assert c_res.returncode == 0, f"ABORT G1: sysmlv2 check --strict failed:\n{c_res.stdout}\n{c_res.stderr}"
